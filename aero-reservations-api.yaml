@@ -5,7 +5,7 @@ info:
 paths:
   /reservations/flights:
     get:
-      summary: Search available flights
+      summary: Search flights
       operationId: getReservationFlights
       parameters:
         - name: departFrom
@@ -20,6 +20,18 @@ paths:
           schema:
             type: string
           example: LAX
+      responses:
+        '200':
+          description: Available flights; an empty array means no matches.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailableFlight'
+              examples:
+                AvailableFlights:
+                  $ref: '#/components/examples/AvailableFlights'
 
   /reservations/{id}:
     parameters:
@@ -32,6 +44,16 @@ paths:
     get:
       summary: Get reservation summary
       operationId: getReservation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingSummary'
+              examples:
+                BookingSummary:
+                  $ref: '#/components/examples/BookingSummary'
 
   /reservations/{id}/checkin:
     parameters:
@@ -44,8 +66,161 @@ paths:
     post:
       summary: Check in a reservation
       operationId: checkInReservation
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              examples:
+                CheckIn:
+                  $ref: '#/components/examples/CheckIn'
+
     get:
       summary: Get check-in confirmation
       operationId: getReservationCheckIn
+      responses:
+        '200':
+          $ref: '#/components/responses/CheckInSuccess'
 
+components:
+  schemas:
+    AvailableFlight:
+      type: object
+      required:
+        - flightId
+        - flightNumber
+        - origin
+        - destination
+        - departureTime
+        - arrivalTime
+        - status
+      properties:
+        flightId:
+          type: string
+        flightNumber:
+          type: string
+        origin:
+          type: string
+        destination:
+          type: string
+        departureTime:
+          type: string
+          format: date-time
+        arrivalTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [SCHEDULED, BOARDING, DELAYED]
+
+    BookingSummary:
+      type: object
+      required:
+        - bookingId
+        - flightId
+        - passengerId
+        - status
+        - seatNumber
+        - cabinClass
+        - passenger
+        - checkInEligibility
+      properties:
+        bookingId:
+          type: string
+        flightId:
+          type: string
+        passengerId:
+          type: string
+        status:
+          type: string
+          enum: [CONFIRMED, PENDING, CANCELLED]
+        seatNumber:
+          type: [string, "null"]
+        cabinClass:
+          type: string
+          enum: [ECONOMY, PREMIUM_ECONOMY, BUSINESS, FIRST]
+        passenger:
+          $ref: '#/components/schemas/PassengerSummary'
+        checkInEligibility:
+          type: string
+          enum: [ELIGIBLE, NOT_ELIGIBLE]
+
+    PassengerSummary:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - loyaltyTier
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        loyaltyTier:
+          type: string
+          enum: [NONE, SILVER, GOLD, PLATINUM]
+
+    CheckIn:
+      type: object
+      required:
+        - bookingId
+        - passengerId
+        - status
+        - checkedInAt
+      properties:
+        bookingId:
+          type: string
+        passengerId:
+          type: string
+        status:
+          type: string
+          enum: [CHECKED_IN]
+        checkedInAt:
+          type: string
+          format: date-time
+
+  examples:
+    AvailableFlights:
+      value:
+        - flightId: FL0001
+          flightNumber: AC101
+          origin: DFW
+          destination: LAX
+          departureTime: '2027-03-10T09:00:00Z'
+          arrivalTime: '2027-03-10T12:00:00Z'
+          status: SCHEDULED
+
+    BookingSummary:
+      value:
+        bookingId: BK1001
+        flightId: FL0001
+        passengerId: P1001
+        status: CONFIRMED
+        seatNumber: 1A
+        cabinClass: ECONOMY
+        passenger:
+          firstName: Jane
+          lastName: Smith
+          loyaltyTier: GOLD
+        checkInEligibility: ELIGIBLE
+
+    CheckIn:
+      value:
+        bookingId: BK1001
+        passengerId: P1001
+        status: CHECKED_IN
+        checkedInAt: '2027-03-09T12:00:00Z'
+
+  responses:
+    CheckInSuccess:
+      description: Existing check-in confirmation returned.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CheckIn'
+          examples:
+            CheckIn:
+              $ref: '#/components/examples/CheckIn'
 
