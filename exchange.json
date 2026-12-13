@@ -1,0 +1,11 @@
+{
+  "main": "aero-reservations-api.yaml",
+  "name": "AeroConnect Reservations Experience API",
+  "classifier": "oas",
+  "organizationId": "f5f8af81-0029-4f1f-96ed-e91f009be933",
+  "descriptorVersion": "1.0.0",
+  "groupId": "f5f8af81-0029-4f1f-96ed-e91f009be933",
+  "assetId": "aero-reservations-api",
+  "version": "1.0.0",
+  "tags": []
+}

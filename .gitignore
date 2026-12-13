@@ -1,0 +1,8 @@
+# ------------------------------------------------- #
+# ACB-specific files and folders to ignore tracking #
+# ------------------------------------------------- #
+.mvn/
+.tmp/
+.DS_Store
+.vscode/
+src/test/resources/embedded*/
