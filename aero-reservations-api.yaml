@@ -2,4 +2,50 @@ openapi: 3.1.0
 info:
     version: v1
     title: AeroConnect Reservations Experience API
-paths: {}
+paths:
+  /reservations/flights:
+    get:
+      summary: Search available flights
+      operationId: getReservationFlights
+      parameters:
+        - name: departFrom
+          in: query
+          required: true
+          schema:
+            type: string
+          example: DFW
+        - name: arriveAt
+          in: query
+          required: true
+          schema:
+            type: string
+          example: LAX
+
+  /reservations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        example: BK1001
+    get:
+      summary: Get reservation summary
+      operationId: getReservation
+
+  /reservations/{id}/checkin:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        example: BK1001
+    post:
+      summary: Check in a reservation
+      operationId: checkInReservation
+    get:
+      summary: Get check-in confirmation
+      operationId: getReservationCheckIn
+
+
